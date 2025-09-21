@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 BookHaven - eBooks Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #f7f9fc; }
+    .book-card { transition: transform 0.2s ease-in-out; }
+    .book-card:hover { transform: translateY(-5px); }
+    .modal-content { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-backdrop { background-color: rgba(0, 0, 0, 0.5); animation: fadeBackdrop 0.3s ease-in-out; }
+    @keyframes fadeBackdrop { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body class="bg-gray-100 flex flex-col min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-white shadow-md py-4 sticky top-0 z-50">
+    <div class="container mx-auto px-4 flex justify-between items-center">
+      <a href="#" class="text-2xl font-bold text-gray-800">📚 BookHaven</a>
+      <nav>
+        <ul class="flex space-x-4">
+          <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors">Home</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors">Books</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors">About</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container mx-auto px-4 py-8 flex-grow">
+    <h1 class="text-4xl font-extrabold text-center text-gray-800 mb-2">Welcome to Our eBook Store</h1>
+    <p class="text-center text-gray-600 mb-6">Download your favorite books for free!</p>
+
+    <!-- Search Bar -->
+    <div class="flex justify-center mb-8">
+      <input id="search-bar" type="text" placeholder="Search by title or author..."
+        class="w-full max-w-lg px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
+    </div>
+
+    <!-- Book Grid -->
+    <div id="book-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+  </main>
+
+  <!-- Modal -->
+  <div id="book-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl modal-content">
+      <div class="flex justify-between items-center border-b pb-4 mb-4">
+        <h2 id="modal-title" class="text-2xl font-bold text-gray-800"></h2>
+        <button id="close-modal" class="text-gray-500 hover:text-gray-800 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="flex flex-col items-center">
+          <div class="relative w-64 h-96 flex justify-center items-center bg-gray-200 rounded-lg shadow-md mb-2">
+            <img id="modal-image" src="" alt="Book Cover" class="rounded-lg w-full h-full object-cover">
+          </div>
+        </div>
+        <div>
+          <p id="modal-author" class="text-gray-600 text-lg mb-2"></p>
+          <p id="modal-description" class="text-gray-700 leading-relaxed mb-4"></p>
+          <div class="flex flex-col space-y-2">
+            <a id="download-link" href="#" class="bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition-colors text-center">
+              Download PDF
+            </a>
+            <button id="share-link" class="bg-gray-200 text-gray-800 font-bold py-3 px-6 rounded-lg shadow-md hover:bg-gray-300 transition-colors">
+              Copy File Path
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="alert-box" class="mt-4 p-3 bg-green-100 text-green-700 rounded-lg hidden" role="alert"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-800 text-white py-6 mt-8">
+    <div class="container mx-auto px-4 text-center">
+      <p>&copy; 2025 BookHaven. All rights reserved.</p>
+      <p class="text-sm mt-2">Created with <span class="text-red-500">&hearts;</span></p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const books = [
+        { title: "Three Men in a Boat", author: "Jerome K. Jerome", filename: "_OceanofPDF.com_Three_Men_in_a_Boat_-_Jerome_K_Jerome.pdf", cover: "https://covers.openlibrary.org/b/id/8231991-L.jpg", description: "A humorous account of a two-week boating holiday on the Thames." },
+        { title: "The Pack Next Door", author: "Sam Hall", filename: "_OceanofPDF.com_The_pack_next_door_-_Sam_hall.pdf", cover: "./covers/the_pack_next_door.jpeg", description: "A thrilling paranormal romance novel about werewolves." },
+        { title: "The 5am Club", author: "Robin Sharma", filename: "_OceanofPDF.com_The_5am_Club_-_Robin_Sharma.pdf", cover: "https://m.media-amazon.com/images/I/71aG+xDKSYL.jpg", description: "Maximize productivity and personal growth by waking up early." },
+        { title: "Can’t Hurt Me", author: "David Goggins", filename: "_OceanofPDF.com_Cant_hurt_me_-_David_Goggins.pdf", cover: "./covers/cant_hurt_me.jpg", description: "Master your mind, defy the odds, and unlock your true potential." },
+        { title: "Make Your Bed", author: "William H. McRaven", filename: "_OceanofPDF.com_Make_Your_Bed_-_William_H_Mcraven.pdf", cover: "./covers/make_your_bed.jpeg", description: "Little things that can change your life and maybe the world." },
+        { title: "Grit", author: "Angela Duckworth", filename: "_OceanofPDF.com_Grit_-_Angela_Duckworth.pdf", cover: "https://m.media-amazon.com/images/I/71tbalAHYCL.jpg", description: "The power of passion and perseverance in achieving long-term goals." },
+        { title: "Bossypants", author: "Tina Fey", filename: "_OceanofPDF.com_Bossypants_-_Tina_Fey.pdf", cover: "https://m.media-amazon.com/images/I/81t2CVWEsUL.jpg", description: "A witty memoir by Tina Fey on comedy, career, and life lessons." },
+        { title: "Born a Crime", author: "Trevor Noah", filename: "_OceanofPDF.com_Born_a_Crime_Stories_from_a_Childhood_-_Trevor_Noah.pdf", cover: "./covers/born_a_crime.jpeg", description: "Trevor Noah’s story of growing up mixed-race in apartheid South Africa." },
+        { title: "Atomic Habits", author: "James Clear", filename: "_OceanofPDF.com_Atomic_Habits_-_James_Clear.pdf", cover: "https://m.media-amazon.com/images/I/91bYsX41DVL.jpg", description: "A guide to building good habits and breaking bad ones with tiny changes." }
+      ];
+
+      const bookGrid = document.getElementById('book-grid');
+      const searchBar = document.getElementById('search-bar');
+      const bookModal = document.getElementById('book-modal');
+      const closeModalBtn = document.getElementById('close-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalAuthor = document.getElementById('modal-author');
+      const modalDescription = document.getElementById('modal-description');
+      const modalImage = document.getElementById('modal-image');
+      const downloadLink = document.getElementById('download-link');
+      const shareLinkBtn = document.getElementById('share-link');
+      const alertBox = document.getElementById('alert-box');
+
+      const createBookCard = (book) => {
+        const card = document.createElement('div');
+        card.className = 'book-card bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden cursor-pointer';
+        card.innerHTML = `
+          <img src="${book.cover}" alt="Cover of ${book.title}" class="w-full h-72 object-cover rounded-t-xl" onerror="this.src='https://placehold.co/400x600?text=No+Cover'">
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-800 truncate">${book.title}</h3>
+            <p class="text-sm text-gray-500">${book.author}</p>
+          </div>`;
+        card.addEventListener('click', () => showModal(book));
+        return card;
+      };
+
+      const renderBooks = (filteredBooks = books) => {
+        bookGrid.innerHTML = "";
+        filteredBooks.forEach(book => bookGrid.appendChild(createBookCard(book)));
+      };
+
+      const showModal = (book) => {
+        modalTitle.textContent = book.title;
+        modalAuthor.textContent = `By ${book.author}`;
+        modalDescription.textContent = book.description;
+        modalImage.src = book.cover;
+        modalImage.onerror = () => modalImage.src = 'https://placehold.co/400x600?text=No+Cover';
+        downloadLink.href = './books/' + book.filename;
+        downloadLink.setAttribute('download', book.filename);
+        shareLinkBtn.setAttribute('data-filename', './books/' + book.filename);
+        bookModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      };
+
+      const hideModal = () => {
+        bookModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      };
+
+      closeModalBtn.addEventListener('click', hideModal);
+      bookModal.addEventListener('click', e => { if (e.target === bookModal) hideModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideModal(); });
+
+      shareLinkBtn.addEventListener('click', async () => {
+        const filename = shareLinkBtn.getAttribute('data-filename');
+        try {
+          await navigator.clipboard.writeText(filename);
+          alertBox.textContent = 'File path copied to clipboard!';
+          alertBox.classList.remove('hidden');
+          setTimeout(() => alertBox.classList.add('hidden'), 3000);
+        } catch {
+          alertBox.textContent = 'Failed to copy path.';
+          alertBox.classList.remove('hidden');
+          setTimeout(() => alertBox.classList.add('hidden'), 3000);
+        }
+      });
+
+      searchBar.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        const filtered = books.filter(book =>
+          book.title.toLowerCase().includes(query) ||
+          book.author.toLowerCase().includes(query)
+        );
+        renderBooks(filtered);
+      });
+
+      renderBooks();
+    });
+  </script>
+</body>
+</html>
